@@ -1,3 +1,7 @@
+// Linux v6.18 upstream (GPL-2.0-only) and preserved notices:
+//   drivers/nvme/host/pci.c
+// See licenses/Linux-v6.18-notices.txt for the original notice text.
+
 //! Read-only NVMe commands for the controller's first active namespace.
 use core::sync::atomic::{compiler_fence, Ordering};
 

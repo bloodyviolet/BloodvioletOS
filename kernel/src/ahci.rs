@@ -1,3 +1,8 @@
+// Linux v6.18 upstream (GPL-2.0-or-later) and preserved notices:
+//   drivers/ata/libahci.c
+//   drivers/ata/libata-sata.c
+// See licenses/Linux-v6.18-notices.txt for the original notice text.
+
 //! AHCI command/FIS and DMA paths adapted in Rust from Linux libahci and libata.
 //! See DRIVER-PORTS.md for the upstream functions and the supported subset.
 

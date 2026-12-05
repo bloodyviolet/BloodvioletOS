@@ -1,3 +1,7 @@
+// Linux v6.18 upstream (GPL-2.0-or-later) and preserved notices:
+//   drivers/usb/storage/transport.c
+// See licenses/Linux-v6.18-notices.txt for the original notice text.
+
 //! USB Mass Storage Bulk-Only Transport and read-only SCSI disk commands.
 //! Uses the same CBW/data/CSW sequence as Linux usb-storage.
 use super::{Block, Controller, Device, Dma, Result, Ring, Trb, UsbDevice, PAGE};

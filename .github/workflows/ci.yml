@@ -1,0 +1,34 @@
+name: Boot and native ABI regression
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  uefi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      TMPDIR: /tmp
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y binutils gcc gdisk libxkbcommon0 mtools ovmf qemu-system-x86
+          rustup toolchain install 1.90.0 --profile minimal \
+            --target x86_64-unknown-none,x86_64-unknown-uefi,x86_64-pc-windows-msvc,x86_64-apple-darwin
+      - name: Build kernel, loader and compositor
+        env:
+          RUSTUP_TOOLCHAIN: 1.90.0
+        run: make uefi compositor
+      - name: Check UEFI live boot, native ABI and read-only filesystem access
+        env:
+          RUSTUP_TOOLCHAIN: 1.90.0
+        run: |
+          python3 tests/live-boot.py build/span-desktop.img
+          python3 tests/native-platform.py --high-memory
+          python3 tests/driver-ports.py build/span-desktop.img --suite fat

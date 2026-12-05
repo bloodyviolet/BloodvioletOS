@@ -1,3 +1,8 @@
+// Linux v6.18 upstream (GPL-2.0-only) and preserved notices:
+//   drivers/usb/core/hub.c
+//   drivers/usb/host/xhci.c
+// See licenses/Linux-v6.18-notices.txt for the original notice text.
+
 //! USB 2.0 hub control requests and xHCI route and transaction-translator context.
 //! The supported subset follows Linux USB core hub handling and xHCI hub slot setup.
 use super::{Controller, Device, Dma, Result, Trb, UsbDevice, UsbInventory, PAGE};

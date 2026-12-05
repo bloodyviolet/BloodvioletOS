@@ -200,10 +200,10 @@ def boot(config, directory, image, port):
         "-m", "1792M" if config.high_memory else "512M", "-vga", "std",
         "-rtc", f"base={RTC.replace(tzinfo=None).isoformat()},clock=vm",
         "-display", "none", "-serial", "stdio", "-monitor", "none", "-nic", "none",
-        "-snapshot", "-no-reboot",
+        "-no-reboot",
         "-drive", f"if=pflash,format=raw,readonly=on,file={config.ovmf_code}",
         "-drive", f"if=pflash,format=raw,file={variables}",
-        "-drive", f"if=virtio,format=raw,file={image}",
+        "-drive", f"if=virtio,format=raw,readonly=on,file={image}",
         "-netdev", "user,id=local", "-device", "rtl8139,netdev=local",
         "-device", "isa-debug-exit,iobase=0xf4,iosize=0x04",
     ]

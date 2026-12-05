@@ -1,3 +1,9 @@
+// Linux v6.18 upstream (GPL-2.0-only) and preserved notices:
+//   sound/hda/core/controller.c
+//   sound/hda/core/device.c
+//   sound/hda/core/stream.c
+// See licenses/Linux-v6.18-notices.txt for the original notice text.
+
 //! HD Audio command rings and PCM stream setup adapted in Rust from Linux's HD Audio core.
 //! See DRIVER-PORTS.md for the supported subset and upstream function names.
 

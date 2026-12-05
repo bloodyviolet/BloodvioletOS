@@ -11,6 +11,7 @@ const USER_END: usize = 0x0000_7fff_0000_0000;
 const PRESENT: u64 = 1;
 const WRITE: u64 = 2;
 const USER: u64 = 4;
+const LARGE: u64 = 1 << 7;
 const NX: u64 = 1 << 63;
 const ADDRESS: u64 = 0x000f_ffff_ffff_f000;
 #[cfg(feature = "desktop")]
@@ -66,7 +67,6 @@ pub fn map_mmio_read_only(start: usize, length: usize) -> Result<usize> {
 #[cfg(feature = "desktop")]
 fn map_device(start: usize, length: usize, permissions: u64) -> Result<usize> {
     const LARGE_SIZE: usize = 2 * 1024 * 1024;
-    const LARGE: u64 = 1 << 7;
     const UNCACHED: u64 = (1 << 3) | (1 << 4);
     let end = start.checked_add(length).ok_or("invalid MMIO range")?;
     if end >= 0x4000_0000_0000 {
@@ -146,9 +146,16 @@ fn lookup(root: usize, addr: usize) -> Option<u64> {
         return None;
     }
     let mut value = root as u64;
-    for index in indexes(addr) {
+    for (level, index) in indexes(addr).into_iter().enumerate() {
+        // SAFETY: The root belongs to the kernel. Each preceding entry
+        // names a present, kernel-managed page table in the direct map.
         value = unsafe { *slot((value & ADDRESS) as usize, index) };
         if value & (PRESENT | USER) != PRESENT | USER {
+            return None;
+        }
+        // User mappings use only 4 KiB pages. At the final level bit 7
+        // is PAT, so it must only be checked in the upper levels.
+        if level < 3 && value & LARGE != 0 {
             return None;
         }
     }
@@ -195,6 +202,7 @@ fn visit_in(
         }
         let within = current % PAGE;
         let count = (end - current).min(PAGE - within);
+        // Access the checked backing frame through its supervisor mapping.
         visit_page(DIRECT + (entry & ADDRESS) as usize + within, count);
         current += count;
     }

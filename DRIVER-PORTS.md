@@ -6,7 +6,7 @@ BloodvioletOS uses its own Rust kernel, PCI enumeration, supervisor MMIO mapping
 
 `kernel/src/ahci.rs` adapts the engine and FIS receive sequencing in `ahci_stop_engine`, `ahci_start_fis_rx`, and `ahci_start_engine`. The command header, PRD, and command-issue paths follow `ahci_qc_prep` and `ahci_qc_issue`. BloodvioletOS builds the register FIS for its two commands using the ATA task-file format. DMA allocations come from BloodvioletOS's reserved, below-4-GiB arena. [Linux libahci](https://github.com/torvalds/linux/blob/v6.18/drivers/ata/libahci.c) · [Linux libata SATA](https://github.com/torvalds/linux/blob/v6.18/drivers/ata/libata-sata.c)
 
-The port claims a firmware-configured AHCI host, polls existing active links, and sends ATA IDENTIFY DEVICE and 48-bit READ DMA EXT. The driver can inspect up to eight drives. Each has a single outstanding command, with bounded waits for the engine and the drive. A timed-out or failed transfer takes its port offline. SATA write commands, ATAPI, NCQ, hot plugging, Linux's board-specific workarounds, mounting a filesystem, and SATA RAID are outside this build.
+The port claims a firmware-configured AHCI host, polls existing active links, and sends ATA IDENTIFY DEVICE and 48-bit READ DMA EXT. The driver can inspect up to eight drives. Each has a single outstanding command, with bounded waits for the engine and the drive. A timed-out or failed transfer takes its port offline until reboot. The preview has no port reset or recovery path. SATA write commands, ATAPI, NCQ, hot plugging, Linux's board-specific workarounds, mounting a filesystem, and SATA RAID are outside this build.
 
 `disks` lists the detected drives. `sata DISK LBA` reads one logical sector and shows its first 128 bytes. Both arguments use decimal, and SATA disk indices start at zero. The GPT or MBR label comes from partition signatures.
 
@@ -28,7 +28,7 @@ The port claims a firmware-configured AHCI host, polls existing active links, an
 
 ## RTL8139 C+ Ethernet
 
-`kernel/src/rtl8139.rs` adapts the DMA ring setup and descriptor ownership protocol in `8139cp`. The single attached adapter uses polled transmit and receive rings, with DMA buffers allocated below 4 GiB. The development kernel uses smoltcp for Ethernet, ARP, ICMP, IPv4 routing, DHCP, DNS, and TCP. The IPv4 services have been tested on QEMU's PCI `10ec:8139` device. The user's RTL8168 PCI `10ec:8168` needs a separate MAC and PHY port. [Linux RTL8139 C+ driver](https://github.com/torvalds/linux/blob/v6.18/drivers/net/ethernet/realtek/8139cp.c) · [Linux RTL8168 family driver](https://github.com/torvalds/linux/blob/v6.18/drivers/net/ethernet/realtek/r8169_main.c) · [smoltcp](https://github.com/smoltcp-rs/smoltcp)
+`kernel/src/rtl8139.rs` adapts the DMA ring setup and descriptor ownership protocol in `8139cp`. The single attached adapter uses polled transmit and receive rings, with DMA buffers allocated below 4 GiB. The development kernel uses smoltcp for Ethernet, ARP, ICMP, IPv4 routing, DHCP, DNS, and TCP. The IPv4 services have been tested on QEMU's PCI `10ec:8139` device. The MSI B550 validation system has an RTL8168 PCI `10ec:8168`. This device needs a separate MAC and PHY driver before the target machine can use its onboard Ethernet. [Linux RTL8139 C+ driver](https://github.com/torvalds/linux/blob/v6.18/drivers/net/ethernet/realtek/8139cp.c) · [Linux RTL8168 family driver](https://github.com/torvalds/linux/blob/v6.18/drivers/net/ethernet/realtek/r8169_main.c) · [smoltcp](https://github.com/smoltcp-rs/smoltcp)
 
 ## Reproduce the driver check
 
@@ -58,4 +58,12 @@ The synthetic endpoint test boots the same image and checks that the probe makes
 
 ```sh
 python3 tests/arc-b580.py build/span-desktop.img
+```
+
+To reproduce the original TCG test binary, extract `usr/bin/qemu-system-x86_64` from Debian amd64 `qemu-system-x86` version `1:10.0.13+ds-0+deb13u1`. Use the matching QEMU data, firmware and libraries. The fixture script checks the original and patched hashes. It suppresses the KVM IRQFD callbacks in a separate executable intended for this polling-only test.
+
+```sh
+dpkg-deb -x qemu-system-x86_10.0.13+ds-0+deb13u1_amd64.deb build/debian-qemu
+python3 tests/arc-qemu-tcg-fixture.py build/debian-qemu/usr/bin/qemu-system-x86_64 build/qemu-arc-tcg
+python3 tests/arc-b580.py build/span-desktop.img --accel tcg --qemu build/qemu-arc-tcg
 ```

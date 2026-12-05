@@ -271,6 +271,8 @@ pub fn init(trap_stack: u64) {
         msr(FS_BASE, 0);
         msr(GS_BASE, 0);
 
+        enable_smep();
+
         #[cfg(feature = "desktop")]
         if let Some(apic) = Apic::start() {
             LAPIC = Some(apic);
@@ -299,6 +301,21 @@ pub fn init(trap_stack: u64) {
             outb(port, value);
             outb(0x80, 0);
         }
+    }
+}
+
+unsafe fn enable_smep() {
+    use core::arch::x86_64::{__cpuid, __cpuid_count};
+
+    const CPUID_SMEP: u32 = 1 << 7;
+    const CR4_SMEP: u32 = 1 << 20;
+    if __cpuid(0).eax >= 7 && __cpuid_count(7, 0).ebx & CPUID_SMEP != 0 {
+        // SAFETY: Called at CPL0 during CPU setup. CPUID confirms this CR4
+        // bit exists. The executing kernel code is mapped supervisor-only.
+        asm!(
+            "mov rax, cr4", "or rax, {smep}", "mov cr4, rax",
+            smep = const CR4_SMEP, out("rax") _, options(nostack),
+        );
     }
 }
 

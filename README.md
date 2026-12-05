@@ -2,7 +2,7 @@
 
 BloodvioletOS is an experimental x86-64 operating system with a standalone Rust kernel, a UEFI live desktop, and a Rust Wayland compositor. Its compatibility goal is to run x86-64 applications directly on the processor, with the platform APIs those programs require.
 
-**Status:** Development preview 0.7. The live environment and the Linux Firefox milestones below were verified in QEMU. The V1 release gate is still open.
+**Status:** Development preview 0.7. The live environment and the Linux Firefox milestones below were verified in QEMU. The V1 release gate is still open. See the [security policy](SECURITY.md) for Firefox containment and preview limitations.
 
 ## Live preview
 
@@ -47,7 +47,7 @@ display bloodviolet-compositor -- /home/span/w /span/apps/firefox-esr about:blan
 
 Linux Firefox is the first qualification target. The goal is feature and stability parity against the corresponding Firefox release on Ubuntu Desktop. Remaining work includes public HTTPS, scrolling and desktop menus, audio and video, accessibility, graphics acceleration, profile and download workflows, and stability testing. The Windows, macOS, and Android Firefox editions follow against their respective reference builds.
 
-V1 also requires UEFI live boot, representative native application workloads, and physical driver validation on MSI B550, Ryzen 5600X, and Intel Arc B580. The current Arc path identifies the device. The hardware accelerated rendering path and physical validation are still open. Driver coverage and known gaps are in [DRIVER-PORTS.md](DRIVER-PORTS.md).
+V1 also requires UEFI live boot, representative native application workloads, and physical driver validation on MSI B550, Ryzen 5600X, and Intel Arc B580. The onboard Realtek RTL8168 has no driver in this preview and blocks networking on the validation machine. The current Arc path is a read-only identification probe. The hardware accelerated rendering path and physical validation are still open. Driver coverage and known gaps are in [DRIVER-PORTS.md](DRIVER-PORTS.md).
 
 ## Build from source
 
@@ -87,4 +87,6 @@ python3 tests/driver-ports.py build/span-desktop.img --suite fat
 
 ## Third-party notices
 
-The source bundle preserves the notices for reused BitsOS code and the bundled Inter and JetBrains Mono font assets. See `licenses/`, `kernel/assets/` and the Cargo dependency manifests. The experimental Firefox runtime is assembled from Debian packages. A project-wide source license has not been selected.
+The [third-party inventory](docs/third-party.md) records upstream driver license declarations, preserved notices, and the byte-checked inventory for the Debian runtime. A project-wide source license has not been selected.
+
+The released image retains the original `span-*` build identifiers and `/span/apps` paths. They are part of the current tooling and guest file layout.

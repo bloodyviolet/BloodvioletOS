@@ -1,3 +1,8 @@
+// Linux v6.18 upstream (MIT) and preserved notices:
+//   drivers/gpu/drm/xe/xe_pci.c
+//   drivers/gpu/drm/i915/display/intel_display_device.c
+// See licenses/Linux-v6.18-notices.txt for the original notice text.
+
 //! Passive Battlemage discovery, based on Linux Xe's early physical-function probe.
 use crate::{
     bytes::Result,

@@ -1,3 +1,7 @@
+// Linux v6.18 upstream (GPL notice without an SPDX identifier) and preserved notices:
+//   drivers/net/ethernet/realtek/8139cp.c
+// See licenses/Linux-v6.18-notices.txt for the original notice text.
+
 //! RTL8139 C+ descriptor rings, adapted from the hardware path in Linux 8139cp.
 use core::sync::atomic::{compiler_fence, Ordering};
 
