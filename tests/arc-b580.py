@@ -133,10 +133,10 @@ def run(config, variables):
         "-machine", f"pc,accel={config.accel},memory-backend=mem", "-m", "512M",
         "-object", "memory-backend-memfd,id=mem,size=512M,share=on",
         "-vga", "std", "-display", "none", "-serial", "stdio", "-monitor", "none",
-        "-nic", "none", "-snapshot", "-no-reboot",
+        "-nic", "none", "-no-reboot",
         "-drive", f"if=pflash,format=raw,readonly=on,file={config.ovmf_code}",
         "-drive", f"if=pflash,format=raw,file={variables}",
-        "-drive", f"if=virtio,format=raw,file={config.image}",
+        "-drive", f"if=virtio,format=raw,readonly=on,file={config.image}",
         "-device", f"x-pci-proxy-dev,fd={proxy_fd.fileno()},addr=08",
         "-device", "isa-debug-exit,iobase=0xf4,iosize=0x04",
     ]
