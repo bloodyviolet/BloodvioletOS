@@ -1,0 +1,17 @@
+[package]
+name = "span-kernel"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "span-kernel"
+test = false
+bench = false
+
+[features]
+desktop = ["dep:httparse", "dep:smoltcp"]
+
+[dependencies]
+httparse = { version = "1.10.1", default-features = false, optional = true }
+miniz_oxide = { version = "0.8.9", default-features = false }
+smoltcp = { version = "0.12.0", default-features = false, optional = true, features = ["medium-ethernet", "proto-ipv4", "socket-dhcpv4", "socket-dns", "socket-icmp", "socket-tcp", "socket-udp", "socket-raw"] }

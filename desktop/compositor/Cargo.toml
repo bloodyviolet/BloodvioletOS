@@ -1,0 +1,17 @@
+[package]
+name = "bloodviolet-compositor"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+libc = "0.2"
+wayland-server = "0.31.13"
+wayland-protocols = { version = "0.32.13", features = ["server"] }
+
+[profile.release]
+opt-level = "s"
+panic = "abort"
+strip = "symbols"

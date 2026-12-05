@@ -1,0 +1,16 @@
+[package]
+name = "span-loader"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.90"
+
+[workspace]
+
+[dependencies]
+uefi = { version = "=0.35.0", default-features = false }
+
+[profile.release]
+panic = "abort"
+lto = true
+codegen-units = 1
+opt-level = "s"
